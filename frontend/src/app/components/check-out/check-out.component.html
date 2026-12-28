@@ -10,7 +10,7 @@
         <mat-card-content>
           <mat-divider></mat-divider><br />
           <div class="grid-fields">
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="readonly-field">
               <mat-label>Check Out Date</mat-label>
               <input
                 matInput
@@ -27,7 +27,7 @@
                 [touchUi]="true"
               ></mat-datepicker>
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="readonly-field">
               <mat-label>Check Out Time</mat-label>
               <input
                 matInput
@@ -37,7 +37,7 @@
               />
             </mat-form-field>
 
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="readonly-field">
               <mat-label>Check In Date</mat-label>
               <input
                 matInput
@@ -54,7 +54,7 @@
                 [touchUi]="true"
               ></mat-datepicker>
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="readonly-field">
               <mat-label>Check In Time</mat-label>
               <input
                 matInput
@@ -73,35 +73,25 @@
             (keydown.enter)="focusNext($event)"
           >
             <div class="grid-fields">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Car Group</mat-label>
-                <mat-select>
-                  <mat-option>Select Car Group</mat-option>
-                  <mat-option>Group A</mat-option>
-                  <mat-option>Group B</mat-option>
+                <mat-select formControlName="carGroup">
+                  <mat-option value="IDMR">IDMR</mat-option>
+                  <mat-option value="CDMR">CDMR</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>
 
-            <h3>Price</h3>
-            <mat-divider></mat-divider><br />
-            <div class="grid-fields">
-              <mat-form-field appearance="outline">
-                <mat-label>Tax (%)</mat-label>
-                <input matInput type="number" formControlName="tax" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Net Amount (€)</mat-label>
-                <input
-                  matInput
-                  type="number"
-                  placeholder="Auto-calculated"
-                  formControlName="netAmount"
-                />
-              </mat-form-field>
-            </div>
-
             <div class="button-group">
+              <button
+                mat-raised-button
+                color="primary"
+                class="buttons"
+                type="button"
+                (click)="calculatePrice()"
+              >
+                Calculate Price
+              </button>
               <button
                 mat-raised-button
                 type="button"
@@ -130,7 +120,7 @@
                     [formGroupName]="i"
                     class="fee-row"
                   >
-                    <mat-form-field appearance="outline">
+                    <mat-form-field appearance="outline" class="readonly-field">
                       <mat-label>Additional Fee</mat-label>
                       <mat-select formControlName="feeType">
                         <mat-option value="Additional Drivers"
@@ -192,18 +182,17 @@
                       />
                     </mat-form-field>
 
-                    <mat-form-field appearance="outline">
+                    <mat-form-field appearance="outline" class="readonly-field">
                       <mat-label>Price (€)</mat-label>
                       <input matInput formControlName="price" />
                     </mat-form-field>
 
-                    <mat-form-field appearance="outline">
+                    <mat-form-field appearance="outline" class="readonly-field">
                       <mat-label>Max Price (€)</mat-label>
                       <input
                         matInput
                         type="number"
                         formControlName="maxPrice"
-                        
                       />
                     </mat-form-field>
 
@@ -233,14 +222,16 @@
               <mat-card-content>
                 <div class="grid-fields">
                   <mat-form-field appearance="outline">
-                    <mat-label>Discount (%)</mat-label><input matInput />
+                    <mat-label>Discount (%)</mat-label>
+                    <input matInput formControlName="discountPercentage" />
                   </mat-form-field>
-                  <mat-form-field appearance="outline">
-                    <mat-label>Reason</mat-label><input matInput />
+                  <mat-form-field appearance="outline" class="readonly-field">
+                    <mat-label>Reason</mat-label>
+                    <input matInput formControlName="discountReason" />
                   </mat-form-field>
-                  <mat-form-field appearance="outline">
+                  <mat-form-field appearance="outline" class="readonly-field">
                     <mat-label>Applied By</mat-label>
-                    <mat-select>
+                    <mat-select formControlName="discountAppliedBy">
                       <mat-option>Employee 1</mat-option>
                       <mat-option>Employee 2</mat-option>
                       <mat-option>Employee 3</mat-option>
@@ -252,13 +243,33 @@
 
             <h3>Total Price</h3>
             <mat-divider></mat-divider><br />
-            <mat-form-field appearance="outline">
-              <mat-label>Gross Amount (€)</mat-label>
-              <input matInput type="number" placeholder="Auto-calculated" formControlName="grossAmount" />
-            </mat-form-field>
+            <div class="grid-fields">
+              <mat-form-field class="gray-bg" appearance="fill">
+                <mat-label>Tax (%)</mat-label>
+                <input matInput type="number" formControlName="tax" />
+              </mat-form-field>
+              <mat-form-field class="gray-bg" appearance="fill">
+                <mat-label>Net Amount (€)</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  placeholder="Auto-calculated"
+                  formControlName="netAmount"
+                />
+              </mat-form-field>
+              <mat-form-field class="gray-bg" appearance="fill">
+                <mat-label>Gross Amount (€)</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  placeholder="Auto-calculated"
+                  formControlName="grossAmount"
+                />
+              </mat-form-field>
+            </div>
           </form>
 
-          <div class="button-group" style="margin-top: 30px">
+          <div class="buttons-group" style="margin-top: 30px">
             <button mat-button matStepperNext>Next</button>
           </div>
         </mat-card-content>
@@ -276,22 +287,22 @@
             <h4>Customer Details</h4>
             <mat-divider></mat-divider><br />
             <div class="grid-fields">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Academic Title</mat-label>
                 <input matInput formControlName="academicTitle" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>First Name</mat-label>
                 <input matInput formControlName="firstName" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Last Name</mat-label>
                 <input matInput formControlName="lastName" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Date of Birth</mat-label>
                 <input
                   matInput
@@ -304,7 +315,7 @@
                 ></mat-datepicker-toggle>
                 <mat-datepicker #dobPicker></mat-datepicker>
               </mat-form-field>
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Age</mat-label>
                 <input
                   matInput
@@ -321,12 +332,12 @@
                 </button>
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Phone nr.</mat-label>
                 <input matInput formControlName="phone" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Email</mat-label>
                 <input matInput type="email" formControlName="email" />
               </mat-form-field>
@@ -346,71 +357,26 @@
                 <mat-radio-button value="yes">Yes</mat-radio-button>
                 <mat-radio-button value="no">No</mat-radio-button>
               </mat-radio-group>
-              <div
-                class="grid-fields"
-                *ngIf="
-                  customerFormGroup.get('driverSameAsRenter')?.value === 'no'
-                "
-              >
-                <mat-form-field appearance="outline">
-                  <mat-label>Academic Title</mat-label>
-                  <input matInput formControlName="academicTitle" />
-                </mat-form-field>
-
-                <mat-form-field appearance="outline">
-                  <mat-label>First Name</mat-label>
-                  <input matInput formControlName="firstName" />
-                </mat-form-field>
-
-                <mat-form-field appearance="outline">
-                  <mat-label>Last Name</mat-label>
-                  <input matInput formControlName="lastName" />
-                </mat-form-field>
-
-                <mat-form-field appearance="outline">
-                  <mat-label>Date of Birth</mat-label>
-                  <input
-                    matInput
-                    [matDatepicker]="dobPicker"
-                    formControlName="dob"
-                  />
-                  <mat-datepicker-toggle
-                    matSuffix
-                    [for]="dobPicker"
-                  ></mat-datepicker-toggle>
-                  <mat-datepicker #dobPicker></mat-datepicker>
-                </mat-form-field>
-
-                <mat-form-field appearance="outline">
-                  <mat-label>Phone nr.</mat-label>
-                  <input matInput formControlName="phone" />
-                </mat-form-field>
-
-                <mat-form-field appearance="outline">
-                  <mat-label>Email</mat-label>
-                  <input matInput type="email" formControlName="email" />
-                </mat-form-field>
-              </div>
             </div>
 
             <h4>Address</h4>
             <mat-divider></mat-divider><br />
             <div class="grid-fields">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Street</mat-label>
                 <input matInput formControlName="street" />
               </mat-form-field>
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Address 2</mat-label>
                 <input matInput formControlName="address2" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>ZIP</mat-label>
                 <input matInput formControlName="zip" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Country</mat-label>
                 <mat-select formControlName="country">
                   <mat-option>Country 1</mat-option>
@@ -418,12 +384,12 @@
                 </mat-select>
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>House nr.</mat-label>
                 <input matInput formControlName="houseNr" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>City</mat-label>
                 <input matInput formControlName="city" />
               </mat-form-field>
@@ -449,21 +415,21 @@
                 customerFormGroup.get('sameBillingAddress')?.value === 'no'
               "
             >
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Company Name</mat-label>
                 <input matInput formControlName="companyName" />
               </mat-form-field>
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Street</mat-label>
                 <input matInput formControlName="street" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>ZIP</mat-label>
                 <input matInput formControlName="zip" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Country</mat-label>
                 <mat-select formControlName="country">
                   <mat-option>Country 1</mat-option>
@@ -471,7 +437,7 @@
                 </mat-select>
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>City</mat-label>
                 <input matInput formControlName="city" />
               </mat-form-field>
@@ -480,7 +446,7 @@
             <h4>Identification Information</h4>
             <mat-divider></mat-divider><br />
             <div class="grid-fields">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Identification Type</mat-label>
                 <mat-select>
                   <mat-option>ID Type 1</mat-option>
@@ -488,11 +454,11 @@
                 </mat-select>
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Identification nr.</mat-label>
                 <input matInput formControlName="idNumber" />
               </mat-form-field>
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>ID Expiry Date</mat-label>
                 <input
                   matInput
@@ -526,16 +492,16 @@
             <h4>License Information</h4>
             <mat-divider></mat-divider><br />
             <div class="grid-fields">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Driver's License nr.</mat-label>
                 <input matInput formControlName="licenseNumber" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Country</mat-label>
                 <input matInput formControlName="licenseCountry" />
               </mat-form-field>
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>License Issued Date</mat-label>
                 <input
                   matInput
@@ -555,7 +521,7 @@
                 >
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Date of Expiry</mat-label>
                 <input
                   matInput
@@ -589,11 +555,11 @@
               appearance="outline"
               style="width: 100%; margin-top: 15px"
             >
-              <mat-label>Customer Note</mat-label>
+              <mat-label>Internal Note</mat-label>
               <input matInput formControlName="customerNote" />
             </mat-form-field>
 
-            <div>
+            <div class="buttons-group">
               <button mat-button matStepperPrevious>Back</button>
               <button mat-button matStepperNext>Next</button>
             </div>
@@ -601,6 +567,89 @@
         </mat-card-content>
       </mat-card>
     </mat-step>
+
+    <ng-container *ngIf="driverStepVisible">
+      <mat-step label="Driver">
+        <mat-card class="form-container">
+          <mat-card-header>
+            <h3 class="title">Driver</h3>
+          </mat-card-header>
+          <mat-card-content>
+            <form [formGroup]="driverFormGroup">
+              <h4 class="title">Driver Information</h4>
+              <mat-divider></mat-divider><br />
+              <div class="grid-fields">
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>Academic Title</mat-label
+                  ><input matInput formControlName="academicTitle"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>First Name</mat-label
+                  ><input matInput formControlName="firstName"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>Last Name</mat-label
+                  ><input matInput formControlName="lastName"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>Date of Birth</mat-label
+                  ><input
+                    matInput
+                    [matDatepicker]="driverDob"
+                    formControlName="dob" /><mat-datepicker-toggle
+                    matSuffix
+                    [for]="driverDob"
+                  ></mat-datepicker-toggle
+                  ><mat-datepicker #driverDob></mat-datepicker
+                ></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>Phone nr.</mat-label
+                  ><input matInput formControlName="phone"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>Email</mat-label
+                  ><input matInput formControlName="email"
+                /></mat-form-field>
+              </div>
+              <h4>Address</h4>
+              <mat-divider></mat-divider><br />
+              <div class="grid-fields">
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>Street</mat-label
+                  ><input matInput formControlName="street"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>Address 2</mat-label
+                  ><input matInput formControlName="address2"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>ZIP</mat-label
+                  ><input matInput formControlName="zip"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>Country</mat-label
+                  ><input matInput formControlName="country"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>House nr.</mat-label
+                  ><input matInput formControlName="houseNr"
+                /></mat-form-field>
+                <mat-form-field appearance="outline" class="readonly-field"
+                  ><mat-label>City</mat-label
+                  ><input matInput formControlName="city"
+                /></mat-form-field>
+              </div>
+
+              <div class="buttons-group">
+                <button mat-button matStepperPrevious>Back</button>
+                <button mat-button matStepperNext>Next</button>
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      </mat-step>
+    </ng-container>
+
     <ng-container *ngFor="let form of additionalDriverForms; let i = index">
       <mat-step [label]="'Additional Driver ' + (i + 1)">
         <mat-card class="form-container">
@@ -613,22 +662,22 @@
               <h4>Driver Details</h4>
               <mat-divider></mat-divider><br />
               <div class="grid-fields">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Academic Title</mat-label>
                   <input matInput formControlName="academicTitle" />
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>First Name</mat-label>
                   <input matInput formControlName="firstName" />
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Last Name</mat-label>
                   <input matInput formControlName="lastName" />
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Date of Birth</mat-label>
                   <input
                     matInput
@@ -642,12 +691,12 @@
                   <mat-datepicker #dobPicker></mat-datepicker>
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Phone nr.</mat-label>
                   <input matInput formControlName="phone" />
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Age</mat-label>
                   <input
                     matInput
@@ -664,7 +713,7 @@
               <h4>Identification Information</h4>
               <mat-divider></mat-divider><br />
               <div class="grid-fields">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Identification Type</mat-label>
                   <mat-select formControlName="idType">
                     <mat-option>ID Type 1</mat-option>
@@ -672,7 +721,7 @@
                   </mat-select>
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Identification nr.</mat-label>
                   <input matInput formControlName="idNumber" />
                 </mat-form-field>
@@ -696,17 +745,17 @@
               <h4>License Information</h4>
               <mat-divider></mat-divider><br />
               <div class="grid-fields">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Driver's License nr.</mat-label>
                   <input matInput formControlName="licenseNumber" />
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Country</mat-label>
                   <input matInput formControlName="licenseCountry" />
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" class="readonly-field">
                   <mat-label>Date of Expiry</mat-label>
                   <input
                     matInput
@@ -736,7 +785,7 @@
                 </div>
               </div>
 
-              <div>
+              <div class="buttons-group">
                 <button mat-button matStepperPrevious>Back</button>
                 <button mat-button matStepperNext>Next</button>
               </div>
@@ -757,55 +806,55 @@
             <mat-divider></mat-divider><br />
 
             <div class="grid-fields">
-              <mat-form-field appearance="outline" class="white-border">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>MVA</mat-label>
                 <input matInput formControlName="mva" placeholder="Enter MVA" />
               </mat-form-field>
             </div>
 
             <div class="grid-fields">
-              <mat-form-field appearance="outline" class="readonly-field">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>Car Group</mat-label>
                 <input matInput formControlName="carGroup" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="readonly-field">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>License Plate</mat-label>
                 <input matInput formControlName="licensePlate" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="readonly-field">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>Fuel</mat-label>
                 <input matInput formControlName="fuel" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="readonly-field">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>Car Model</mat-label>
                 <input matInput formControlName="carModel" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="readonly-field">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>Millage</mat-label>
                 <input matInput formControlName="millage" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="readonly-field">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>Color</mat-label>
                 <input matInput formControlName="color" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="readonly-field">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>Status</mat-label>
                 <input matInput formControlName="status" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline" class="readonly-field">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>Transmission</mat-label>
                 <input matInput formControlName="transmission" />
               </mat-form-field>
             </div>
 
-            <div class="button-group">
+            <div class="buttons-group">
               <button mat-button matStepperPrevious>Back</button>
               <button mat-button matStepperNext>Next</button>
             </div>
@@ -826,12 +875,12 @@
             <mat-divider></mat-divider><br />
 
             <div class="grid-fields">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Card Type</mat-label>
                 <input matInput formControlName="cardType" />
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Card Expiry Date</mat-label>
                 <input
                   matInput
@@ -854,7 +903,7 @@
                 <mat-hint>MM/YYYY</mat-hint>
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>CVV</mat-label>
                 <input matInput formControlName="cvv" />
               </mat-form-field>
@@ -862,11 +911,11 @@
             <h4>Payment Amount</h4>
             <mat-divider></mat-divider><br />
             <div class="grid-fields">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Amount on Hold</mat-label>
                 <input matInput formControlName="amountOnHold" />
               </mat-form-field>
-              <mat-form-field appearance="outline">
+              <mat-form-field class="gray-bg" appearance="fill">
                 <mat-label>Check Out Gross Amount</mat-label>
                 <input matInput formControlName="checkoutGrossAmount" />
               </mat-form-field>
@@ -874,7 +923,7 @@
             <h4>More Information</h4>
             <mat-divider></mat-divider><br />
             <div class="grid-fields">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Payment Date</mat-label>
                 <input
                   matInput
@@ -888,7 +937,7 @@
                 <mat-datepicker #paymentDatePicker></mat-datepicker>
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Payment Status</mat-label>
                 <mat-select formControlName="paymentStatus">
                   <mat-option value="Paid">Paid</mat-option>
@@ -899,18 +948,19 @@
                 </mat-select>
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="readonly-field">
                 <mat-label>Authorization Code</mat-label>
                 <input matInput formControlName="authorizationCode" />
               </mat-form-field>
             </div>
 
-            <div class="buttons-group">
-              <button mat-raised-button color="primary">Save</button>
-              <button mat-raised-button color="primary">Print</button>
+            <div class="buttons-gr">
+              <button mat-raised-button color="primary" (click)="save()">
+                Save & Print
+              </button>
             </div>
 
-            <div class="button-group">
+            <div class="buttons-group">
               <button mat-button matStepperPrevious>Back</button>
             </div>
           </form>

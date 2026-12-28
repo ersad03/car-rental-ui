@@ -1,16 +1,16 @@
 :root {
   --color-bg: #000000;
 
-  --color-gradient-start: #00bfce;
-  --color-gradient-mid: #3e96cc;
-  --color-gradient-end: #db058f;
+  --color-gradient-start: #2fa0cc;
+  --color-gradient-mid: #3e93cc;
+  --color-gradient-end: #a933a3;
 
-  --color-gradient: linear-gradient(to bottom, #00bfce, #3e96cc, #db058f);
+  --color-gradient: linear-gradient(-11deg, #a933a3, #6076BF, #2fa0cc);
   --color-gradient-opaque: linear-gradient(
-    to bottom,
-    rgba(0, 191, 206, 0.2),
+    -11deg,
+    rgba(161, 59, 166, 0.2),
     rgba(62, 150, 204, 0.2),
-    rgba(219, 5, 143, 0.2)
+    rgba(47, 160, 204, 0.2)
   );
 
   --button-1: #3e96cc;
@@ -44,7 +44,12 @@ body {
   margin: 0;
   overflow: hidden;
 }
-
+mat-form-field.gray-bg .mat-mdc-text-field-wrapper {
+  background-color: rgb(70, 70, 70) !important;
+}
+.mat-slide-toggle{
+  background-color: var(--color-gradient-opaque);
+}
 .mat-mdc-select-value,
 .mat-mdc-option,
 .mat-step-label,
@@ -67,7 +72,10 @@ textarea::placeholder {
 }
 
 .mat-mdc-select-panel {
-  background-color: #444 !important;
+  background-color: #000000 !important;
+}
+::ng-deep .mat-optgroup-label {
+  color: white !important;
 }
 
 .mat-mdc-option:hover {
@@ -105,6 +113,21 @@ textarea::placeholder {
 .mat-mdc-form-field-disabled .mdc-notched-outline__trailing {
   border-color: white !important;
 }
+.mat-form-field-appearance-outline .mat-form-field-outline {
+  color: white;
+  border-color: white;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline-thick {
+  color: white;
+  border-color: white;
+}
+
+.mat-form-field-appearance-outline .mat-form-field-outline-start,
+.mat-form-field-appearance-outline .mat-form-field-outline-gap,
+.mat-form-field-appearance-outline .mat-form-field-outline-end {
+  border-color: white;
+}
 
 .mat-horizontal-stepper-content {
   display: flex;
@@ -115,6 +138,9 @@ textarea::placeholder {
   height: auto;
   overflow-y: auto;
   box-sizing: border-box;
+}
+.mat-optgroup-label {
+  color: white;
 }
 
 .mdc-text-field--disabled .mdc-notched-outline__leading,
@@ -176,5 +202,5 @@ textarea::placeholder {
   background-color: #7c2727; /* Track when OFF */
 }
 ::ng-deep .toggle-button.mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
-  background: linear-gradient(to right, #00c6ff, #0072ff); 
+  background: linear-gradient(to right, #00c6ff, #0072ff);
 }

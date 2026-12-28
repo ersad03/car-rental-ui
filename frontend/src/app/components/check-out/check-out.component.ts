@@ -23,8 +23,11 @@ import { default as _rollupMoment, Moment } from 'moment';
 import { MomentDateAdapter } from '@angular/material-moment-adapter';
 import * as _moment from 'moment';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { UploadOptionsComponent } from '../upload-options.component';
+import { PriceService, PriceRequest, AdditionalFee, Discount } from '../_common/_service/price.service';
 
 const moment = _rollupMoment || _moment;
 const FULL_DATE_FORMATS = {
@@ -60,7 +63,8 @@ const FULL_DATE_FORMATS = {
     MatRadioModule,
     MatIcon,
     MatButtonToggleModule,
-    UploadOptionsComponent
+    UploadOptionsComponent,
+    MatSnackBarModule
   ],
   templateUrl: './check-out.component.html',
   styleUrls: ['./check-out.component.scss'],
@@ -79,8 +83,11 @@ const FULL_DATE_FORMATS = {
 
 })
 export class CheckOutComponent implements OnInit {
+  driverStepVisible = false;
+  carGroup!:FormGroup;
   isMobile = false;
   pricingFormGroup!: FormGroup;
+  driverFormGroup!: FormGroup;
   customerFormGroup!: FormGroup;
   feeGroup: FormGroup = new FormGroup({});
   carInformationFormGroup!: FormGroup;
@@ -106,7 +113,7 @@ export class CheckOutComponent implements OnInit {
     grossAmount: 0,
   };
 
-  constructor(private fb: FormBuilder) { }
+  constructor(private fb: FormBuilder, private priceService: PriceService, private snackBar: MatSnackBar) { }
 
   ngOnInit() {
     this.pricingFormGroup = this.fb.group({
@@ -127,6 +134,10 @@ export class CheckOutComponent implements OnInit {
     this.feeGroup = this.fb.group({
       feeType: [''],
       price: [''],
+    });
+    this.carGroup = this.fb.group({
+      grA: [''],
+      grB: [''],
     });
 
     this.customerFormGroup = this.fb.group({
@@ -170,13 +181,20 @@ export class CheckOutComponent implements OnInit {
         licenseExpiry: [''],
       })
     });
-    this.customerFormGroup.get('driverSameAsRenter')?.valueChanges.subscribe(() => {
-      this.updateDriverDetails();
+    this.customerFormGroup.get('driverSameAsRenter')?.valueChanges.subscribe(value => {
+      if (value === 'no') {
+        this.driverStepVisible = true;
+        this.driverFormGroup.reset(); // clear previous values
+      } else {
+        this.driverStepVisible = false;
+        this.driverFormGroup.reset(); // optional: clear when hidden
+      }
     });
+
 
     this.carInformationFormGroup = this.fb.group({
       mva: [''],
-      carGroup: [{ value: 'Group A', disabled: true }],
+      carGroup: [{ value: 'IDMR', disabled: true }],
       licensePlate: [{ value: 'AB123CD', disabled: true }],
       fuel: [{ value: 'Diesel', disabled: true }],
       carModel: [{ value: 'Toyota Corolla', disabled: true }],
@@ -192,11 +210,26 @@ export class CheckOutComponent implements OnInit {
       nameOnCard: [''],
       expiryDate: new FormControl(null), // Full date: 2025-08-01
       cvv: [''],
-      amountOnHold: [''],
+      amountOnHold: [300],
       checkoutGrossAmount: [''],
       paymentDate: [''],
       paymentStatus: [''],
       authorizationCode: [''],
+    });
+    this.driverFormGroup = this.fb.group({
+      isSameAsRenter: ['yes'],
+      academicTitle: [''],
+      firstName: [''],
+      lastName: [''],
+      dob: [''],
+      phone: [''],
+      email: [''],
+      street: [''],
+      address2: [''],
+      zip: [''],
+      country: [''],
+      houseNr: [''],
+      city: ['']
     });
 
     this.detectDevice();
@@ -428,5 +461,76 @@ export class CheckOutComponent implements OnInit {
 
     return age >= 18 && age <= 21;
   }
+
+  calculatePrice() {
+    const checkOutDate = this.CheckOutDateControl.value;
+    const checkOutTime = this.CheckOutTimeControl.value;
+    const checkInDate = this.CheckInDateControl.value;
+    const checkInTime = this.CheckInTimeControl.value;
+    const carGroup = this.pricingFormGroup.get('carGroup')?.value;
+
+    if (!checkOutDate || !checkOutTime || !checkInDate || !checkInTime || !carGroup) {
+      alert('Please fill out all date and car group fields before calculating price.');
+      return;
+    }
+
+    const checkOutDateTime = new Date(checkOutDate);
+    const [coHour, coMin] = checkOutTime.split(':');
+    checkOutDateTime.setHours(+coHour);
+    checkOutDateTime.setMinutes(+coMin);
+
+    const checkInDateTime = new Date(checkInDate);
+    const [ciHour, ciMin] = checkInTime.split(':');
+    checkInDateTime.setHours(+ciHour);
+    checkInDateTime.setMinutes(+ciMin);
+
+    // Build additionalFees array from pricingFormGroup
+    const additionalFees: AdditionalFee[] = this.additionalFees.controls.map(fee => ({
+      name: fee.get('feeType')?.value || '',
+      amount: fee.get('price')?.value || '',
+      amountMax: fee.get('maxPrice')?.value || ''
+    }));
+
+    let discount: Discount | undefined = undefined;
+    if (this.showDiscount) {
+      discount = {
+        percentage: this.pricingFormGroup.get('discountPercentage')?.value || '',
+        reason: this.pricingFormGroup.get('discountReason')?.value || '',
+        user: this.pricingFormGroup.get('discountAppliedBy')?.value || ''
+      };
+      console.log('Discount:', JSON.stringify(discount));
+    }
+
+    const payload: PriceRequest = {
+      carGroupName: carGroup,
+      checkOutDate: checkOutDateTime.toISOString(),
+      expectedCheckInDate: checkInDateTime.toISOString(),
+      additionalFees: additionalFees.length > 0 ? additionalFees : undefined,
+      discount: discount
+    };
+
+    console.log('Price Request:', JSON.stringify(payload));
+    this.priceService.calculatePrice(payload).subscribe({
+      next: (data) => {
+        this.pricingFormGroup.patchValue({
+          netAmount: data.netPrice,
+          grossAmount: data.grossPrice,
+          tax: data.taxRate * 100
+        });
+      },
+      error: (error) => {
+        alert('Error calculating price: ' + error.message);
+      }
+    });
+  }
+  save() {
+  // your save logic (e.g. form submission, API call, etc.)
+  this.snackBar.open('Saved successfully!', 'Close', {
+    duration: 3000,       // auto close after 3s
+    verticalPosition: 'top',
+    horizontalPosition: 'center'
+  });
+}
+
 
 }
